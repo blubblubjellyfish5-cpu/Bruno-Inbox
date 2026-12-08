@@ -1,0 +1,544 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>Bruno</title>
+<style>
+  :root{
+    --bg:#ffffff; --panel:#ffffff; --text:#000000; --sub:#737373;
+    --bubble-in:#efefef; --bubble-in-text:#000000;
+    --line:#dbdbdb; --input-line:#dbdbdb; --hover:#f5f5f5;
+    --grad:linear-gradient(135deg,#7b2ff7 0%,#b83a8c 55%,#e85d3d 100%);
+    --ring:conic-gradient(from 210deg,#feda75,#fa7e1e,#d62976,#962fbf,#4f5bd5,#feda75);
+    --blue:#0095f6; --heart:#ff3040;
+  }
+  html[data-theme="dark"]{
+    --bg:#000000; --panel:#000000; --text:#f5f5f5; --sub:#a8a8a8;
+    --bubble-in:#262626; --bubble-in-text:#f5f5f5;
+    --line:#262626; --input-line:#363636; --hover:#121212;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%}
+  body{
+    margin:0;background:var(--bg);color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    font-size:15px;line-height:1.4;
+  }
+  button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
+  .app{
+    max-width:640px;margin:0 auto;height:100dvh;display:flex;flex-direction:column;
+    background:var(--panel);
+  }
+  @media (min-width:700px){
+    body{background:var(--hover)}
+    .app{border-left:1px solid var(--line);border-right:1px solid var(--line)}
+  }
+
+  /* ---------- header ---------- */
+  header{
+    display:flex;align-items:center;gap:12px;padding:10px 14px;
+    border-bottom:1px solid var(--line);flex:0 0 auto;background:var(--panel);z-index:5;
+  }
+  .icon-btn{
+    width:40px;height:40px;flex:0 0 auto;display:grid;place-items:center;border-radius:50%;
+  }
+  .icon-btn:active{background:var(--hover)}
+  .icon-btn svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .who{display:flex;align-items:center;gap:11px;flex:1;min-width:0;text-align:left;min-height:44px}
+  .avatar-ring{
+    width:44px;height:44px;flex:0 0 auto;border-radius:50%;padding:2.5px;background:var(--ring);
+  }
+  .avatar{
+    width:100%;height:100%;border-radius:50%;background:var(--grad);
+    display:grid;place-items:center;color:#fff;font-weight:700;font-size:19px;
+    border:2.5px solid var(--panel);
+  }
+  .who-text{min-width:0}
+  .who-name{font-weight:600;font-size:16px;display:flex;align-items:center;gap:5px}
+  .verified{width:14px;height:14px;flex:0 0 auto}
+  .who-status{font-size:12.5px;color:var(--sub);display:flex;align-items:center;gap:5px}
+  .dot{width:8px;height:8px;border-radius:50%;background:#2ecc5e;flex:0 0 auto}
+  .dot.demo{background:#f5a623}
+
+  /* ---------- messages ---------- */
+  .chat{flex:1;overflow-y:auto;padding:18px 14px 10px;scroll-behavior:smooth}
+  .profile-head{text-align:center;padding:14px 0 26px}
+  .profile-head .avatar-ring{width:96px;height:96px;margin:0 auto;padding:3.5px}
+  .profile-head .avatar{font-size:40px;border-width:3.5px}
+  .profile-head h1{font-size:20px;margin:14px 0 2px;font-weight:700}
+  .profile-head p{margin:0;color:var(--sub);font-size:13.5px}
+  .view-profile{
+    margin-top:14px;background:var(--bubble-in);color:var(--text);
+    font-weight:600;font-size:14px;padding:8px 18px;border-radius:10px;min-height:38px;
+  }
+  .day{text-align:center;color:var(--sub);font-size:12px;font-weight:600;margin:8px 0 18px}
+  .row{display:flex;align-items:flex-end;gap:8px;margin:2px 0}
+  .row.me{justify-content:flex-end}
+  .row .mini{
+    width:28px;height:28px;flex:0 0 auto;border-radius:50%;background:var(--grad);
+    display:grid;place-items:center;color:#fff;font-weight:700;font-size:13px;visibility:hidden;
+  }
+  .row.bruno.last .mini{visibility:visible}
+  .bubble-wrap{position:relative;max-width:72%}
+  .bubble{
+    padding:9px 14px;border-radius:22px;word-wrap:break-word;white-space:pre-wrap;
+    user-select:none;cursor:pointer;
+  }
+  .row.bruno .bubble{background:var(--bubble-in);color:var(--bubble-in-text);border-bottom-left-radius:6px}
+  .row.bruno:not(.last) .bubble{border-bottom-left-radius:22px}
+  .row.me .bubble{background:var(--grad);color:#fff;border-bottom-right-radius:6px}
+  .row.me:not(.last) .bubble{border-bottom-right-radius:22px}
+  .reaction{
+    position:absolute;bottom:-13px;font-size:13px;background:var(--bubble-in);
+    border:2px solid var(--panel);border-radius:50%;width:24px;height:24px;
+    display:none;place-items:center;line-height:1;
+  }
+  .row.bruno .reaction{left:6px}
+  .row.me .reaction{right:6px}
+  .bubble-wrap.liked{margin-bottom:14px}
+  .bubble-wrap.liked .reaction{display:grid}
+  .meta{text-align:right;color:var(--sub);font-size:11.5px;margin:4px 4px 10px 0}
+  .typing{display:none;align-items:center;gap:8px;margin:6px 0}
+  .typing.on{display:flex}
+  .typing .mini{width:28px;height:28px;border-radius:50%;background:var(--grad);display:grid;place-items:center;color:#fff;font-weight:700;font-size:13px}
+  .typing .dots{background:var(--bubble-in);border-radius:22px;padding:12px 16px;display:flex;gap:5px}
+  .typing .dots span{width:7px;height:7px;border-radius:50%;background:var(--sub);animation:blink 1.2s infinite}
+  .typing .dots span:nth-child(2){animation-delay:.18s}
+  .typing .dots span:nth-child(3){animation-delay:.36s}
+  @keyframes blink{0%,60%,100%{opacity:.3;transform:translateY(0)}30%{opacity:1;transform:translateY(-3px)}}
+  @media (prefers-reduced-motion: reduce){
+    .typing .dots span{animation:none}
+    .chat{scroll-behavior:auto}
+  }
+
+  /* ---------- composer ---------- */
+  .composer{
+    flex:0 0 auto;padding:8px 12px calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    background:var(--panel);
+  }
+  .composer-box{
+    display:flex;align-items:flex-end;gap:4px;border:1px solid var(--input-line);
+    border-radius:26px;padding:4px 6px 4px 4px;
+  }
+  .cam{
+    width:38px;height:38px;flex:0 0 auto;border-radius:50%;background:var(--blue);
+    display:grid;place-items:center;
+  }
+  .cam svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  textarea{
+    flex:1;border:0;outline:0;resize:none;background:transparent;color:var(--text);
+    font:inherit;padding:9px 6px;max-height:120px;min-height:38px;
+  }
+  textarea::placeholder{color:var(--sub)}
+  .tool{width:38px;height:38px;flex:0 0 auto;display:grid;place-items:center;border-radius:50%}
+  .tool svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+  .send{
+    display:none;color:var(--blue);font-weight:600;font-size:15px;
+    padding:0 10px;min-height:38px;flex:0 0 auto;
+  }
+  .composer-box.has-text .tool{display:none}
+  .composer-box.has-text .send{display:block}
+  .hint{text-align:center;color:var(--sub);font-size:11.5px;margin:7px 0 0}
+
+  /* ---------- info sheet ---------- */
+  .scrim{
+    position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;z-index:20;
+    align-items:flex-end;justify-content:center;
+  }
+  .scrim.open{display:flex}
+  .sheet{
+    background:var(--panel);color:var(--text);width:100%;max-width:640px;max-height:88dvh;
+    overflow-y:auto;border-radius:22px 22px 0 0;padding:10px 22px calc(26px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  }
+  .grab{width:42px;height:4px;border-radius:4px;background:var(--input-line);margin:4px auto 18px}
+  .sheet h2{font-size:19px;margin:0 0 6px}
+  .sheet p{color:var(--sub);font-size:14px;margin:0 0 14px}
+  .sheet ol{margin:0 0 16px;padding-left:20px;font-size:14.5px}
+  .sheet li{margin:7px 0}
+  .sheet code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px}
+  /* ---------- profile sheet ---------- */
+  .profile-sheet{text-align:center}
+  .profile-sheet .avatar-ring{width:88px;height:88px;margin:2px auto 0;padding:3.5px}
+  .profile-sheet .avatar{font-size:36px;border-width:3.5px}
+  .profile-sheet h2{margin:12px 0 2px}
+  .profile-sheet .p-sub{color:var(--sub);font-size:13.5px;margin:0 0 4px}
+  .profile-sheet .p-status{font-size:12.5px;color:var(--sub);display:flex;align-items:center;justify-content:center;gap:5px;margin:0 0 18px}
+  .p-rows{text-align:left;border-top:1px solid var(--line)}
+  .p-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 2px;border-bottom:1px solid var(--line)}
+  .p-row .p-label{font-size:15px;font-weight:500}
+  .p-row .p-value{color:var(--sub);font-size:14px}
+  .switch{position:relative;width:50px;height:30px;flex:0 0 auto;display:inline-block}
+  .switch input{opacity:0;width:0;height:0}
+  .switch .track{position:absolute;inset:0;border-radius:30px;background:var(--input-line);transition:.2s}
+  .switch .track:before{content:"";position:absolute;width:24px;height:24px;left:3px;top:3px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+  .switch input:checked + .track{background:#2ecc5e}
+  .switch input:checked + .track:before{transform:translateX(20px)}
+  pre{
+    background:var(--bubble-in);border-radius:12px;padding:14px;white-space:pre-wrap;word-break:break-word;
+    font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;line-height:1.55;margin:0 0 12px;
+  }
+  .copy-btn{
+    background:var(--blue);color:#fff;font-weight:600;border-radius:10px;
+    padding:10px 20px;min-height:42px;font-size:14.5px;
+  }
+  .close-btn{
+    display:block;width:100%;margin-top:16px;background:var(--bubble-in);font-weight:600;
+    border-radius:10px;padding:11px;min-height:44px;
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <button class="icon-btn" aria-label="Back" onclick="history.back()">
+      <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>
+    </button>
+    <button class="who" id="whoBtn" aria-label="Bruno profile and setup">
+      <span class="avatar-ring"><span class="avatar">B</span></span>
+      <span class="who-text">
+        <span class="who-name">Bruno
+          <svg class="verified" viewBox="0 0 24 24" aria-hidden="true"><path fill="#0095f6" d="M12 1.7l2.5 2 3.2-.3 1 3 3 1.2-1.2 3 1.2 3-3 1.2-1 3-3.2-.3-2.5 2-2.5-2-3.2.3-1-3-3-1.2L3.5 12 2.3 9l3-1.2 1-3 3.2.3z"/><path fill="#fff" d="M10.6 15.6l-3-3 1.4-1.4 1.6 1.6 4.4-4.4 1.4 1.4z"/></svg>
+        </span>
+        <span class="who-status"><span class="dot demo" id="statusDot"></span><span id="statusText">Demo mode</span></span>
+      </span>
+    </button>
+    <button class="icon-btn" id="infoBtn" aria-label="Chat info and setup">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="8" r=".5" fill="currentColor"/></svg>
+    </button>
+  </header>
+
+  <main class="chat" id="chat">
+    <div class="profile-head">
+      <div class="avatar-ring"><div class="avatar">B</div></div>
+      <h1>Bruno</h1>
+      <p>bruno &middot; AI assistant bot</p>
+      <button class="view-profile" id="viewProfile">View profile</button>
+    </div>
+    <div class="day" id="dayLabel">Today</div>
+    <div id="messages"></div>
+    <div class="typing" id="typing">
+      <span class="mini">B</span>
+      <span class="dots"><span></span><span></span><span></span></span>
+    </div>
+  </main>
+
+  <div class="composer">
+    <div class="composer-box" id="composerBox">
+      <textarea id="input" rows="1" placeholder="Message..." aria-label="Message Bruno"></textarea>
+      <button class="tool" id="photoBtn" aria-label="Send photo">
+        <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.6"/><path d="M3 17l5-5 4 4 3-3 6 6"/></svg>
+      </button>
+      <input type="file" id="photoInput" accept="image/*" hidden>
+      <button class="tool" id="heartBtn" aria-label="Send heart">
+        <svg viewBox="0 0 24 24"><path d="M12 20.5S3.5 15 3.5 9.3A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.3c0 5.7-8.5 11.2-8.5 11.2z"/></svg>
+      </button>
+      <button class="send" id="sendBtn">Send</button>
+    </div>
+    <p class="hint" id="hint">Double-tap any message to react</p>
+  </div>
+</div>
+
+<div class="scrim" id="scrim" role="dialog" aria-modal="true" aria-label="Setup">
+  <div class="sheet">
+    <div class="grab"></div>
+    <h2>Bruno Inbox setup</h2>
+    <p>Ye page tumhare naye (diary se alag) Supabase project se judta hai. Tumhare bheje message <code>messages</code> table me jaate hain, Bruno wahan se padhke reply usi table me daalta hai — reply yahan apne aap dikh jaata hai.</p>
+    <ol>
+      <li>Naya Supabase project banao, SQL Editor me neeche wala SQL chalao.</li>
+      <li>Is file ke script me <code>SUPABASE_URL</code> aur <code>SUPABASE_ANON_KEY</code> bhar do (Project Settings &rarr; API).</li>
+      <li>File GitHub Pages pe host kar do. Bas.</li>
+    </ol>
+    <pre id="sqlText">create table messages (
+  id bigint generated always as identity primary key,
+  sender text not null check (sender in ('bruno','larry')),
+  body text not null,
+  created_at timestamptz default now()
+);
+alter table messages enable row level security;
+create policy "read" on messages for select using (true);
+create policy "send" on messages for insert with check (true);</pre>
+    <button class="copy-btn" id="copySql">Copy SQL</button>
+    <button class="close-btn" id="closeSheet">Close</button>
+  </div>
+</div>
+
+<div class="scrim" id="profileScrim" role="dialog" aria-modal="true" aria-label="Profile">
+  <div class="sheet profile-sheet">
+    <div class="grab"></div>
+    <div class="avatar-ring"><div class="avatar">B</div></div>
+    <h2>Bruno</h2>
+    <p class="p-sub">bruno &middot; AI assistant bot</p>
+    <p class="p-status"><span class="dot" id="profileDot"></span><span id="profileStatus">Active now</span></p>
+    <div class="p-rows">
+      <div class="p-row">
+        <span class="p-label">Dark mode</span>
+        <label class="switch">
+          <input type="checkbox" id="themeToggle" checked>
+          <span class="track"></span>
+        </label>
+      </div>
+      <div class="p-row">
+        <span class="p-label">Channel</span>
+        <span class="p-value">Padhai only</span>
+      </div>
+      <div class="p-row">
+        <span class="p-label">Messages</span>
+        <span class="p-value" id="msgCount">0</span>
+      </div>
+      <div class="p-row">
+        <span class="p-label">About</span>
+        <span class="p-value">Study assistant inbox</span>
+      </div>
+    </div>
+    <button class="close-btn" id="closeProfile">Close</button>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   CONFIG — apne naye Supabase project ki details yahan bharo.
+   Khali chhoda to page demo mode me chalega (message save nahi honge).
+   ============================================================ */
+var SUPABASE_URL = "https://hrtoaismjjxtrpsidbmw.supabase.co";       // e.g. "https://xxxx.supabase.co"
+var SUPABASE_ANON_KEY = "sb_publishable_VzwpYMzRm8anYyD2EV8VEw_-52m_Hp5";  // anon / publishable key
+var TABLE = "messages";
+/* ============================================================ */
+
+/* ---------- theme (dark default, switch in profile) ---------- */
+var themeToggle = document.getElementById('themeToggle');
+function applyTheme(t){
+  document.documentElement.setAttribute('data-theme', t);
+  if (themeToggle) themeToggle.checked = (t === 'dark');
+  try { localStorage.setItem('bruno-inbox-theme', t); } catch (e) {}
+}
+var savedTheme = 'dark';
+try { savedTheme = localStorage.getItem('bruno-inbox-theme') || 'dark'; } catch (e) {}
+applyTheme(savedTheme);
+if (themeToggle) themeToggle.addEventListener('change', function(){
+  applyTheme(themeToggle.checked ? 'dark' : 'light');
+});
+
+var chat = document.getElementById('chat');
+var list = document.getElementById('messages');
+var input = document.getElementById('input');
+var box = document.getElementById('composerBox');
+var typing = document.getElementById('typing');
+var live = !!(SUPABASE_URL && SUPABASE_ANON_KEY);
+var seenIds = {};
+var lastSender = null;
+var demoReplied = false;
+
+function fmtTime(d){
+  var h = d.getHours(), m = ('0' + d.getMinutes()).slice(-2);
+  var ap = h >= 12 ? 'PM' : 'AM'; h = h % 12 || 12;
+  return h + ':' + m + ' ' + ap;
+}
+function scrollBottom(){ chat.scrollTop = chat.scrollHeight; }
+
+function addMessage(sender, body, time, type){
+  var mine = sender === 'larry';
+  // group corners: previous row loses "last" if same sender
+  if (lastSender === sender && list.lastElementChild) {
+    list.lastElementChild.classList.remove('last');
+  }
+  var row = document.createElement('div');
+  row.className = 'row ' + (mine ? 'me' : 'bruno') + ' last';
+  if (!mine) {
+    var mini = document.createElement('span');
+    mini.className = 'mini'; mini.textContent = 'B';
+    row.appendChild(mini);
+  }
+  var wrap = document.createElement('div');
+  wrap.className = 'bubble-wrap';
+  var bubble = document.createElement('div');
+  bubble.className = 'bubble';
+  if (type === 'image') {
+    var img = document.createElement('img');
+    img.src = body; img.alt = 'photo';
+    img.style.cssText = 'max-width:230px;width:100%;border-radius:12px;display:block';
+    bubble.appendChild(img);
+  } else {
+    bubble.textContent = body;
+  }
+  var heart = document.createElement('span');
+  heart.className = 'reaction'; heart.textContent = '❤️';
+  wrap.appendChild(bubble); wrap.appendChild(heart);
+  row.appendChild(wrap);
+  list.appendChild(row);
+  lastSender = sender;
+
+  var lastTap = 0;
+  bubble.addEventListener('click', function(){
+    var now = Date.now();
+    if (now - lastTap < 350) wrap.classList.toggle('liked');
+    lastTap = now;
+  });
+
+  // seen / time line under my latest message
+  var old = document.getElementById('metaLine');
+  if (old) old.remove();
+  if (mine) {
+    var meta = document.createElement('div');
+    meta.className = 'meta'; meta.id = 'metaLine';
+    meta.textContent = 'Seen · ' + fmtTime(time || new Date());
+    list.appendChild(meta);
+    lastSender = null;
+  }
+  scrollBottom();
+}
+
+/* ---------- Supabase (REST, no library needed) ---------- */
+function sbHeaders(){
+  return {
+    'apikey': SUPABASE_ANON_KEY,
+    'Authorization': 'Bearer ' + SUPABASE_ANON_KEY,
+    'Content-Type': 'application/json'
+  };
+}
+function fetchMessages(){
+  fetch(SUPABASE_URL + '/rest/v1/' + TABLE + '?select=*&order=created_at.asc&limit=300',
+        { headers: sbHeaders() })
+    .then(function(r){ return r.json(); })
+    .then(function(rows){
+      if (!Array.isArray(rows)) return;
+      rows.forEach(function(m){
+        if (seenIds[m.id]) return;
+        seenIds[m.id] = true;
+        addMessage(m.sender, m.text, new Date(m.created_at), m.type);
+      });
+    })
+    .catch(function(){});
+}
+function pushMessage(body, type){
+  return fetch(SUPABASE_URL + '/rest/v1/' + TABLE, {
+    method: 'POST',
+    headers: Object.assign(sbHeaders(), { 'Prefer': 'return=representation' }),
+    body: JSON.stringify({ sender: 'larry', text: body, type: type || 'chat' })
+  }).then(function(r){ return r.json(); })
+    .then(function(rows){
+      if (Array.isArray(rows) && rows[0]) seenIds[rows[0].id] = true;
+    });
+}
+
+/* ---------- sending ---------- */
+function send(body){
+  body = (body || '').trim();
+  if (!body) return;
+  addMessage('larry', body, new Date());
+  if (live) {
+    pushMessage(body).catch(function(){
+      document.getElementById('hint').textContent = 'Message save nahi ho paya — connection check karo';
+    });
+  } else if (!demoReplied) {
+    demoReplied = true;
+    setTimeout(function(){ typing.classList.add('on'); scrollBottom(); }, 500);
+    setTimeout(function(){
+      typing.classList.remove('on');
+      addMessage('bruno', 'Message mil gaya. Supabase connect hote hi tumhare message seedha database me jayenge, aur mere reply yahin aayenge.', new Date());
+    }, 2100);
+  }
+}
+document.getElementById('sendBtn').addEventListener('click', function(){
+  send(input.value); input.value = ''; syncComposer();
+});
+document.getElementById('heartBtn').addEventListener('click', function(){ send('❤️'); });
+
+/* ---------- photo sending (compressed, stored in the same messages table) ---------- */
+var photoInput = document.getElementById('photoInput');
+document.getElementById('photoBtn').addEventListener('click', function(){
+  if (!live) {
+    document.getElementById('hint').textContent = 'Photo bhejne ke liye pehle Supabase connect karo — upar (i) dabao';
+    return;
+  }
+  photoInput.click();
+});
+photoInput.addEventListener('change', function(){
+  var file = photoInput.files && photoInput.files[0];
+  photoInput.value = '';
+  if (!file) return;
+  var reader = new FileReader();
+  reader.onload = function(){
+    var img = new Image();
+    img.onload = function(){
+      var max = 1024;
+      var scale = Math.min(1, max / Math.max(img.width, img.height));
+      var canvas = document.createElement('canvas');
+      canvas.width = Math.round(img.width * scale);
+      canvas.height = Math.round(img.height * scale);
+      canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+      var dataUrl = canvas.toDataURL('image/jpeg', 0.8);
+      addMessage('larry', dataUrl, new Date(), 'image');
+      pushMessage(dataUrl, 'image').catch(function(){
+        document.getElementById('hint').textContent = 'Photo save nahi ho paya — connection check karo';
+      });
+    };
+    img.src = reader.result;
+  };
+  reader.readAsDataURL(file);
+});
+input.addEventListener('keydown', function(e){
+  if (e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault(); send(input.value); input.value = ''; syncComposer();
+  }
+});
+function syncComposer(){
+  box.classList.toggle('has-text', input.value.trim().length > 0);
+  input.style.height = 'auto';
+  input.style.height = Math.min(input.scrollHeight, 120) + 'px';
+}
+input.addEventListener('input', syncComposer);
+
+/* ---------- info sheet ---------- */
+var scrim = document.getElementById('scrim');
+function openSheet(){ scrim.classList.add('open'); }
+function closeSheet(){ scrim.classList.remove('open'); }
+document.getElementById('infoBtn').addEventListener('click', openSheet);
+document.getElementById('closeSheet').addEventListener('click', closeSheet);
+scrim.addEventListener('click', function(e){ if (e.target === scrim) closeSheet(); });
+
+/* ---------- profile sheet ---------- */
+var profileScrim = document.getElementById('profileScrim');
+function openProfile(){
+  var mc = document.getElementById('msgCount');
+  if (mc) mc.textContent = document.querySelectorAll('#messages .row').length;
+  var pd = document.getElementById('profileDot');
+  var ps = document.getElementById('profileStatus');
+  if (pd && ps) {
+    if (live) { pd.classList.remove('demo'); ps.textContent = 'Active now'; }
+    else { pd.classList.add('demo'); ps.textContent = 'Demo mode'; }
+  }
+  profileScrim.classList.add('open');
+}
+function closeProfile(){ profileScrim.classList.remove('open'); }
+document.getElementById('whoBtn').addEventListener('click', openProfile);
+document.getElementById('viewProfile').addEventListener('click', openProfile);
+document.getElementById('closeProfile').addEventListener('click', closeProfile);
+profileScrim.addEventListener('click', function(e){ if (e.target === profileScrim) closeProfile(); });
+document.getElementById('copySql').addEventListener('click', function(){
+  var btn = this;
+  var text = document.getElementById('sqlText').textContent;
+  function done(){ btn.textContent = 'Copied'; setTimeout(function(){ btn.textContent = 'Copy SQL'; }, 1600); }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(done).catch(done);
+  } else done();
+});
+
+/* ---------- start ---------- */
+if (live) {
+  document.getElementById('statusDot').classList.remove('demo');
+  document.getElementById('statusText').textContent = 'Active now';
+  fetchMessages();
+  setInterval(fetchMessages, 4000);
+} else {
+  var now = Date.now();
+  addMessage('bruno', 'Hey! Main Bruno hoon, tumhara AI assistant bot.', new Date(now - 12 * 60000));
+  addMessage('bruno', 'Tumhari daily routine, tasks aur reminders ab yahin aayenge — bilkul Instagram DM ki tarah.', new Date(now - 12 * 60000));
+  addMessage('bruno', 'Aur tum bhi yahan se mujhe kuch bhi bhej sakte ho. Supabase connect karne ke liye upar (i) dabao.', new Date(now - 11 * 60000));
+}
+scrollBottom();
+</script>
+</body>
+</html>
